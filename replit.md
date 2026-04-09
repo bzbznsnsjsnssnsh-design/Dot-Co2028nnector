@@ -25,3 +25,36 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### video-translator (port 23267, previewPath: /)
+Arabic video translator app. Translates YouTube videos to Arabic in real-time.
+
+**Features:**
+- YouTube video playback with embedded player
+- 3 translation engines: Google Translate (free), Pollinations AI (free), OpenAI GPT
+- 2 transcription modes: YouTube captions (fast ~25s) or AI audio extraction (~60s)
+- Arabic TTS via Microsoft Edge TTS (11 voices: Saudi, Egyptian, Iraqi, Kuwaiti)
+- Speed slider from 1.0x to 20.0x (replaced auto-speed + preset buttons)
+- YouTube cookies support (Netscape format) for bot-detection bypass
+- 60-second segment pipeline with lookahead prefetching
+- Progress bar showing pipeline stages
+
+**Backend Pipeline:**
+1. yt-dlp extracts audio or YouTube captions
+2. OpenAI Whisper transcribes audio (if no captions)
+3. Translation engine translates to Arabic
+4. Edge TTS synthesizes Arabic audio
+5. Audio played synchronized with paused video
+
+**System Dependencies:**
+- `yt-dlp` (Nix system package)
+- `ffmpeg` (Nix system package)
+- `edge-tts` (Python package in `/home/runner/workspace/.venv/`)
+- `python3` (Nix system package)
+
+**Important Notes:**
+- `.venv/bin/edge-tts` is the synthesizer (NOT python3 -m edge_tts)
+- `calcSuggestedRate` clamps to 1.0–20.0 (not 0.5–2.0)
+- API server uses OpenAI SDK via `openai` npm package
