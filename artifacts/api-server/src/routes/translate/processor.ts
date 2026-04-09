@@ -15,8 +15,9 @@ import { readdirSync } from "fs";
 const execFileAsync = promisify(execFile);
 
 // Ensure venv and pythonlibs paths are in PATH for edge-tts
-const venvBinPath = join(process.cwd(), ".venv", "bin");
-const pythonLibsPath = join(process.cwd(), ".pythonlibs", "bin");
+const workspaceRoot = "/home/runner/workspace";
+const venvBinPath = join(workspaceRoot, ".venv", "bin");
+const pythonLibsPath = join(workspaceRoot, ".pythonlibs", "bin");
 for (const p of [venvBinPath, pythonLibsPath]) {
   if (!process.env.PATH?.includes(p)) {
     process.env.PATH = `${p}:${process.env.PATH || ""}`;
@@ -228,7 +229,7 @@ async function transcribeWithWhisper(audioPath: string): Promise<string> {
   const response = await openai.audio.transcriptions.create({
     file: stream,
     model: "gpt-4o-mini-transcribe",
-    language: "en",
+    response_format: "json",
   });
   return response.text;
 }
